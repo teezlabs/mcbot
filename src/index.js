@@ -94,8 +94,12 @@ async function refreshPresence() {
       deaths.setOnlinePlayers(players);
       checkOk = true;
     } else if (response != null) {
-      // A timeout is already logged by rcon.query; log replies we couldn't read so false alarms can be traced
-      console.warn(`[Status] Unexpected reply to list: ${JSON.stringify(response.slice(0, 200))}`);
+      // Any reply at all means the server is up. Under heavy lag the server hands this connection other
+      // clients' replies (big multi-packet `data get` dumps), sometimes for minutes, and treating those as
+      // failures posted false offline/online pairs. Keep the last player list and only count timeouts and
+      // dropped connections as failed checks.
+      console.warn(`[Status] Unreadable reply to list (server is up): ${JSON.stringify(response.slice(0, 120))}`);
+      checkOk = true;
     }
   }
 
